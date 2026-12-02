@@ -1,15 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 export function useNavigate() {
-  const navigate = (to: string) => {
+  return useCallback((to: string) => {
+    if (window.location.pathname === to) return;
     window.history.pushState({}, '', to);
     window.dispatchEvent(new Event('popstate'));
-  };
-  return navigate;
+    if (!to.includes('#')) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
 }
 
 export function usePathname() {
-  const [pathname, setPathname] = useState(window.location.pathname);
+  const [pathname, setPathname] = useState(() => window.location.pathname);
 
   useEffect(() => {
     const handlePopState = () => {

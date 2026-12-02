@@ -1,28 +1,83 @@
 <!doctype html>
-<html lang="en" className="scroll-smooth">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F9A000" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://theswitchit.in/" />
+
     <link rel="icon" type="image/png" href="/image_copy.png" />
     <link rel="apple-touch-icon" href="/image_copy.png" />
+
+    <!-- Preload above-the-fold brand logo -->
+    <link rel="preload" as="image" type="image/webp" href="/logo-light.webp" fetchpriority="high" />
+
+    <!-- Font & Media Resource Hints -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    <!-- Non-render-blocking Google Fonts (only active weights, font-display: swap) -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
+
     <title>SWITCH — Creative Strategy & Growth Agency</title>
     <meta name="description" content="Switch builds high-converting content systems, branding, and digital presence for personal brands, creators, and founders." />
-    
+
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://theswitchit.in/" />
+    <meta property="og:site_name" content="SWITCH" />
     <meta property="og:title" content="SWITCH — Creative Strategy & Growth Agency" />
     <meta property="og:description" content="We build high-converting content systems, branding, and digital presence for personal brands, creators, and founders." />
     <meta property="og:image" content="/image_copy.png" />
-    
+
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="SWITCH — Creative Strategy & Growth Agency" />
     <meta name="twitter:description" content="We build high-converting content systems, branding, and digital presence for personal brands, creators, and founders." />
     <meta name="twitter:image" content="/image_copy.png" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "SWITCH",
+        "alternateName": "Switch It Agency",
+        "url": "https://theswitchit.in/",
+        "logo": "https://theswitchit.in/image_copy.png",
+        "description": "Creative strategy, branding, content creation, websites, social media, and digital marketing agency.",
+        "email": "contact@theswitchit.in",
+        "telephone": "+91-93477-18505",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Upperpally, Attapur",
+          "addressLocality": "Hyderabad",
+          "addressRegion": "Telangana",
+          "addressCountry": "IN"
+        },
+        "sameAs": [
+          "https://www.linkedin.com/company/the-switchit/",
+          "https://www.instagram.com/theswitchit"
+        ]
+      }
+    </script>
   </head>
-  <body className="bg-[#FAFAFA] text-[#111111] antialiased">
+  <body class="bg-[#FAFAFA] text-[#111111] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

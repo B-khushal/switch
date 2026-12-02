@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /meet/success
+Disallow: /meet/reschedule
+Disallow: /meet/cancel
+
+Sitemap: https://theswitchit.in/sitemap.xml

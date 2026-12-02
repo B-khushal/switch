@@ -22,21 +22,29 @@ export default function AboutTeam() {
             <p className="text-base sm:text-lg text-black/60 mb-8 leading-relaxed">
               We partner with businesses to build strong brands through creative strategy, content creation, websites, social media, and digital marketing. More than an agency, we become the creative team behind your growth.
             </p>
-            
+
             <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
               <div className="flex -space-x-3 sm:-space-x-4">
                 {[1, 2, 3, 4].map((i) => (
-                  <div 
-                    key={i} 
+                  <div
+                    key={i}
                     style={{ zIndex: 40 - i * 10 }}
                     className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-white bg-gray-200 overflow-hidden shadow-sm"
                   >
-                    <img src={`https://i.pravatar.cc/150?img=${i+10}`} alt="Team" className="w-full h-full object-cover" />
+                    <img
+                      src={`https://i.pravatar.cc/96?img=${i + 10}`}
+                      alt={`Switch growth specialist ${i}`}
+                      width={48}
+                      height={48}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 ))}
               </div>
               <div className="text-xs font-bold text-[#111111] uppercase tracking-widest">
-                20+ Growth Experts <br/> <span className="text-black/40">Ready to scale your brand</span>
+                20+ Growth Experts <br /> <span className="text-black/40">Ready to scale your brand</span>
               </div>
             </div>
           </motion.div>
@@ -48,9 +56,11 @@ export default function AboutTeam() {
             transition={{ duration: 0.8 }}
             className="relative h-[320px] sm:h-[440px] lg:h-[560px] rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl shadow-black/10 border border-black/5"
           >
-            <img 
-              src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop" 
-              alt="Our Team" 
+            <img
+              src="https://res.cloudinary.com/qmmwo8h0/image/upload/v1796244933/copy_of_screenshot_2026-12-03_014225_jzutuu.png"
+              alt="Switch creative strategy and growth team"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover grayscale opacity-90 hover:grayscale-0 hover:opacity-100 transition-all duration-700"
             />
             <div className="absolute inset-0 bg-brand/5 mix-blend-color" />

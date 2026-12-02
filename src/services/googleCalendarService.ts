@@ -1,4 +1,4 @@
-import { MeetingType, TeamMember, BookingRecord, CustomerDetails, AdminMetrics } from '../types/booking';
+import { MeetingType, TeamMember, BookingRecord, AdminMetrics } from '../types/booking';
 
 export const INITIAL_MEETING_TYPES: MeetingType[] = [
   {
@@ -52,7 +52,7 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     id: 'team-1',
     name: 'Alex Rivera',
     role: 'Principal Growth Strategist',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=75&w=120',
     department: 'Growth Strategy',
     email: 'alex@theswitchit.in',
     timezone: 'Asia/Kolkata (IST)',
@@ -65,7 +65,7 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     id: 'team-2',
     name: 'Sarah Chen',
     role: 'Head of Content Production',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=250',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=75&w=120',
     department: 'Creative Media',
     email: 'sarah@theswitchit.in',
     timezone: 'Asia/Kolkata (IST)',
@@ -78,7 +78,7 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
     id: 'team-3',
     name: 'Marcus Vance',
     role: 'Performance Marketing Director',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=75&w=120',
     department: 'Paid Acquisition',
     email: 'marcus@theswitchit.in',
     timezone: 'America/New_York (EST)',
@@ -90,8 +90,7 @@ export const INITIAL_TEAM_MEMBERS: TeamMember[] = [
 ];
 
 export function generateGoogleMeetLink(): string {
-  // Returns instant working Google Meet room launch URL
-  return `https://meet.google.com/new`;
+  return 'https://meet.google.com/new';
 }
 
 export function selectRoundRobinMember(members: TeamMember[]): TeamMember {
@@ -101,9 +100,16 @@ export function selectRoundRobinMember(members: TeamMember[]): TeamMember {
   return activeMembers[randomIndex];
 }
 
+function parseBookingStartDate(dateStr: string, timeSlotStr: string): Date {
+  const parsed = new Date(`${dateStr} ${timeSlotStr}`);
+  if (!Number.isNaN(parsed.getTime())) return parsed;
+  const fallback = new Date(dateStr);
+  return Number.isNaN(fallback.getTime()) ? new Date() : fallback;
+}
+
 export function generateICSFile(booking: BookingRecord) {
-  const startDate = new Date(`${booking.date} ${booking.timeSlot}`);
-  const endDate = new Date(startDate.getTime() + booking.duration * 60000);
+  const startDate = parseBookingStartDate(booking.date, booking.timeSlot);
+  const endDate = new Date(startDate.getTime() + (booking.duration || 30) * 60000);
 
   const formatDate = (date: Date) =>
     date.toISOString().replace(/-|:|\.\d\d\d/g, '');
@@ -135,6 +141,7 @@ export function generateICSFile(booking: BookingRecord) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 }
 
 export function buildGoogleCalendarUrl(
@@ -158,38 +165,63 @@ export function buildGoogleCalendarUrl(
     );
 
     const location = encodeURIComponent(booking.googleMeetLink || 'https://meet.google.com/new');
-    
+
     const dateStr = booking.date || new Date().toISOString().split('T')[0];
     const timeSlotStr = booking.timeSlot || '10:00 AM';
     const durationMins = booking.duration || 30;
 
-    const startDate = new Date(`${dateStr} ${timeSlotStr}`);
+    const startDate = parseBookingStartDate(dateStr, timeSlotStr);
     const endDate = new Date(startDate.getTime() + durationMins * 60000);
 
     const formatIso = (d: Date) => d.toISOString().replace(/-|:|\.\d\d\d/g, '');
     const datesParam = `${formatIso(startDate)}/${formatIso(endDate)}`;
 
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${datesParam}&details=${details}&location=${location}&add=${encodeURIComponent(targetAdminEmail)}`;
-  } catch (err) {
+  } catch {
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&add=${encodeURIComponent(targetAdminEmail)}`;
   }
 }
 
 export function generateInitialBookings(): BookingRecord[] {
-  const stored = localStorage.getItem('switchit_live_bookings');
-  return stored ? JSON.parse(stored) : [];
+  try {
+    const stored = localStorage.getItem('switchit_live_bookings');
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export function computeAdminMetrics(bookings: BookingRecord[]): AdminMetrics {
-  const totalBookings = bookings.length;
-  const upcomingCount = bookings.filter((b) => b.status === 'upcoming').length;
-  const completedCount = bookings.filter((b) => b.status === 'completed').length;
-  const cancelledCount = bookings.filter((b) => b.status === 'cancelled').length;
-  const rescheduledCount = bookings.filter((b) => b.status === 'rescheduled').length;
-  const noShowCount = bookings.filter((b) => b.status === 'no-show').length;
+  let upcomingCount = 0;
+  let completedCount = 0;
+  let cancelledCount = 0;
+  let rescheduledCount = 0;
+  let noShowCount = 0;
+
+  for (let i = 0; i < bookings.length; i++) {
+    switch (bookings[i].status) {
+      case 'upcoming':
+        upcomingCount++;
+        break;
+      case 'completed':
+        completedCount++;
+        break;
+      case 'cancelled':
+        cancelledCount++;
+        break;
+      case 'rescheduled':
+        rescheduledCount++;
+        break;
+      case 'no-show':
+        noShowCount++;
+        break;
+    }
+  }
 
   return {
-    totalBookings,
+    totalBookings: bookings.length,
     upcomingCount,
     completedCount,
     cancelledCount,

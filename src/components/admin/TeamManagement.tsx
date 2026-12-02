@@ -10,7 +10,7 @@ interface TeamManagementProps {
 export default function TeamManagement({ teamMembers, onToggleVacation }: TeamManagementProps) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between bg-white p-5 rounded-2xl border border-black/5 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-black/5 shadow-sm">
         <div>
           <h4 className="font-bold text-[#111111] text-base">Round Robin & Team Availability</h4>
           <p className="text-xs text-black/60 mt-0.5">
@@ -34,6 +34,10 @@ export default function TeamManagement({ teamMembers, onToggleVacation }: TeamMa
                 <img
                   src={member.avatar}
                   alt={member.name}
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
                   className="w-14 h-14 rounded-full object-cover border-2 border-brand/20 shadow-sm"
                 />
                 <div>

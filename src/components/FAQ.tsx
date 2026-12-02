@@ -33,6 +33,8 @@ export default function FAQ() {
               className="bg-white rounded-[20px] sm:rounded-[24px] border border-black/5 shadow-xs overflow-hidden"
             >
               <button
+                type="button"
+                aria-expanded={openIndex === index}
                 className="w-full px-5 py-4 sm:px-8 sm:py-6 text-left flex justify-between items-center gap-4 focus:outline-none cursor-pointer"
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
               >

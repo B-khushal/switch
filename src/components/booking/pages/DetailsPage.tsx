@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BookingLayout from './BookingLayout';
 import CustomerInfoStep from '../steps/CustomerInfoStep';
 import { CustomerDetails } from '../../../types/booking';
@@ -11,12 +11,14 @@ interface DetailsPageProps {
 
 export default function DetailsPage({ customerDetails, onChangeDetails }: DetailsPageProps) {
   const navigate = useNavigate();
+  const [validationError, setValidationError] = useState('');
 
   const handleNext = () => {
     if (!customerDetails.fullName.trim() || !customerDetails.email.includes('@')) {
-      alert('Please fill in required fields (Full Name & Valid Email)');
+      setValidationError('Please fill in required fields (Full Name & Valid Email).');
       return;
     }
+    setValidationError('');
     navigate('/meet/review');
   };
 
@@ -28,9 +30,20 @@ export default function DetailsPage({ customerDetails, onChangeDetails }: Detail
       onNext={handleNext}
       nextButtonText="Review Booking Summary"
     >
+      {validationError && (
+        <div
+          role="alert"
+          className="max-w-2xl mx-auto mb-4 px-4 py-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center"
+        >
+          {validationError}
+        </div>
+      )}
       <CustomerInfoStep
         customerDetails={customerDetails}
-        onChange={onChangeDetails}
+        onChange={(updated) => {
+          if (validationError) setValidationError('');
+          onChangeDetails(updated);
+        }}
       />
     </BookingLayout>
   );

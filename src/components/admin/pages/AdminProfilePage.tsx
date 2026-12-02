@@ -11,7 +11,7 @@ export default function AdminProfilePage() {
       <div className="space-y-6 max-w-2xl">
         <div className="bg-white p-6 rounded-[28px] border border-black/5 shadow-sm space-y-6">
           <div className="flex items-center gap-4">
-            <img src={admin.avatar} alt={admin.name} className="w-16 h-16 rounded-full object-cover border-2 border-brand" />
+            <img src={admin.avatar} alt={admin.name} width={64} height={64} loading="lazy" decoding="async" className="w-16 h-16 rounded-full object-cover border-2 border-brand" />
             <div>
               <h4 className="font-bold text-lg text-[#111111]">{admin.name}</h4>
               <p className="text-xs text-brand font-bold">{admin.role}</p>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import AdminLayout from './AdminLayout';
 import { BookingRecord } from '../../../types/booking';
 import { computeAdminMetrics } from '../../../services/googleCalendarService';
@@ -11,7 +11,7 @@ interface AdminDashboardPageProps {
 
 export default function AdminDashboardPage({ bookings }: AdminDashboardPageProps) {
   const navigate = useNavigate();
-  const metrics = computeAdminMetrics(bookings);
+  const metrics = useMemo(() => computeAdminMetrics(bookings), [bookings]);
 
   return (
     <AdminLayout title="Overview Dashboard">

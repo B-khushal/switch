@@ -70,8 +70,7 @@ export default function Process({ onOpenScheduler }: ProcessProps = {}) {
   return (
     <section id="process" className="py-24 md:py-32 bg-[#FAFAFA] relative overflow-hidden">
       {/* Ambient background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] md:w-[900px] h-[400px] bg-brand/5 blur-[160px] rounded-full pointer-events-none mix-blend-multiply" />
-      <div className="noise-bg opacity-[0.02]" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] md:w-[900px] h-[400px] bg-brand/5 blur-[160px] rounded-full pointer-events-none mix-blend-multiply" aria-hidden="true" />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
@@ -103,15 +102,16 @@ export default function Process({ onOpenScheduler }: ProcessProps = {}) {
         </div>
 
         {/* Interactive Step Navigator (Pill Bar for Desktop & Mobile) */}
-        <div className="mb-10 overflow-x-auto pb-4 pt-1 scrollbar-none">
+        <div className="mb-10 overflow-x-auto pb-4 pt-1 no-scrollbar">
           <div className="flex items-center gap-2 sm:gap-3 min-w-max">
             {steps.map((step, index) => {
-              const Icon = step.icon;
               const isActive = activeStep === index;
               return (
                 <button
+                  type="button"
                   key={step.num}
                   onClick={() => setActiveStep(index)}
+                  aria-pressed={isActive}
                   className={`flex items-center gap-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer ${
                     isActive
                       ? 'bg-[#111111] text-white shadow-lg shadow-black/10 scale-[1.03]'

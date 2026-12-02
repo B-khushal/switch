@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle2, Video, Calendar, Download, RefreshCw, XCircle, Share2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Video, Calendar, Download, ArrowRight } from 'lucide-react';
 import { BookingRecord } from '../../../types/booking';
 import { generateICSFile } from '../../../services/googleCalendarService';
 
@@ -10,15 +10,17 @@ interface BookingSuccessStepProps {
   onReschedule?: () => void;
 }
 
-export default function BookingSuccessStep({ booking, onClose, onReschedule }: BookingSuccessStepProps) {
-  useEffect(() => {
-    // Simulating celebratory confetti trigger or window notification
-    console.log('Booking confirmed successfully:', booking.id);
-  }, [booking]);
+export default function BookingSuccessStep({ booking, onClose }: BookingSuccessStepProps) {
+  const [copied, setCopied] = useState(false);
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(booking.googleMeetLink);
-    alert('Google Meet link copied to clipboard!');
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(booking.googleMeetLink);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored gracefully
+    }
   };
 
   return (
@@ -67,10 +69,11 @@ export default function BookingSuccessStep({ booking, onClose, onReschedule }: B
           </a>
           <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={handleCopyLink}
-              className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-colors cursor-pointer"
             >
-              Copy Link
+              {copied ? 'Copied!' : 'Copy Link'}
             </button>
             <a
               href={booking.googleMeetLink}
@@ -98,7 +101,15 @@ export default function BookingSuccessStep({ booking, onClose, onReschedule }: B
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-black/40 uppercase tracking-wider">Assigned Host</span>
           <div className="flex items-center gap-2">
-            <img src={booking.assignedTeamMember.avatar} alt={booking.assignedTeamMember.name} className="w-6 h-6 rounded-full object-cover" />
+            <img
+              src={booking.assignedTeamMember.avatar}
+              alt={booking.assignedTeamMember.name}
+              width={24}
+              height={24}
+              loading="lazy"
+              decoding="async"
+              className="w-6 h-6 rounded-full object-cover"
+            />
             <span className="text-xs font-bold text-[#111111]">{booking.assignedTeamMember.name}</span>
           </div>
         </div>

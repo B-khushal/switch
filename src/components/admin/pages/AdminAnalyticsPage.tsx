@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import AdminLayout from './AdminLayout';
 import AnalyticsView from '../AnalyticsView';
 import { BookingRecord } from '../../../types/booking';
@@ -9,7 +9,7 @@ interface AdminAnalyticsPageProps {
 }
 
 export default function AdminAnalyticsPage({ bookings }: AdminAnalyticsPageProps) {
-  const metrics = computeAdminMetrics(bookings);
+  const metrics = useMemo(() => computeAdminMetrics(bookings), [bookings]);
   return (
     <AdminLayout title="Analytics & Booking Conversion">
       <AnalyticsView metrics={metrics} />

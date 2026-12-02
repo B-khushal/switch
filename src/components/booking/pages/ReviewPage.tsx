@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BookingLayout from './BookingLayout';
 import BookingReviewStep from '../steps/BookingReviewStep';
 import { MeetingType, CustomerDetails, BookingRecord } from '../../../types/booking';
@@ -23,8 +23,12 @@ export default function ReviewPage({
   onConfirmBooking,
 }: ReviewPageProps) {
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleConfirm = () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     const assignedMember = selectRoundRobinMember(INITIAL_TEAM_MEMBERS);
     const meetLink = generateGoogleMeetLink();
     const bookingId = `BOK-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -59,7 +63,8 @@ export default function ReviewPage({
       stepTitle="Review & Confirm"
       onBack={() => navigate('/meet/details')}
       onNext={handleConfirm}
-      nextButtonText="Confirm & Generate Google Meet"
+      isNextDisabled={isSubmitting}
+      nextButtonText={isSubmitting ? 'Confirming...' : 'Confirm & Generate Google Meet'}
     >
       <BookingReviewStep
         meetingType={meetingType}

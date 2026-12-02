@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   LayoutDashboard,
@@ -39,12 +39,17 @@ const navItems = [
 export default function AdminLayout({ title, children }: AdminLayoutProps) {
   const navigate = useNavigate();
   const currentPath = usePathname();
+  const authed = isAuthenticated();
   const adminUser = getAdminUser();
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Authentication Guard
-  if (!isAuthenticated()) {
-    setTimeout(() => navigate('/admin/login'), 0);
+  useEffect(() => {
+    if (!authed) {
+      navigate('/admin/login');
+    }
+  }, [authed, navigate]);
+
+  if (!authed) {
     return null;
   }
 
@@ -56,12 +61,15 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#111111] font-body flex flex-col md:flex-row">
       {/* Desktop SaaS Sidebar */}
-      <aside className="w-64 bg-[#111111] text-white shrink-0 flex flex-col justify-between hidden md:flex border-r border-white/10">
+      <aside className="w-64 bg-[#111111] text-white shrink-0 flex-col justify-between hidden md:flex border-r border-white/10">
         <div>
           {/* Logo Brand Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/admin')}>
-              <img src="/image_copy.png" alt="Switch Logo" className="h-8 w-auto mix-blend-screen" />
+              <picture>
+                <source srcSet="/logo-dark.webp" type="image/webp" />
+                <img src="/image_copy.png" alt="Switch Logo" width={32} height={32} decoding="async" className="h-8 w-auto mix-blend-screen" />
+              </picture>
               <div>
                 <div className="font-bold text-sm text-white tracking-tight">SWITCH IT</div>
                 <div className="text-[10px] text-brand font-bold uppercase tracking-widest">Admin SaaS</div>
@@ -70,15 +78,16 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-4 space-y-1.5">
+          <nav className="p-4 space-y-1.5" aria-label="Admin navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentPath === item.path;
               return (
                 <button
+                  type="button"
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isActive
                       ? 'bg-brand text-white shadow-lg shadow-orange-500/20'
                       : 'text-white/70 hover:text-white hover:bg-white/5'
@@ -98,7 +107,15 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
         {/* Admin Profile Footer & Logout */}
         <div className="p-4 border-t border-white/10 space-y-3">
           <div className="flex items-center gap-3 px-2">
-            <img src={adminUser.avatar} alt={adminUser.name} className="w-9 h-9 rounded-full object-cover border-2 border-brand" />
+            <img
+              src={adminUser.avatar}
+              alt={adminUser.name}
+              width={36}
+              height={36}
+              loading="lazy"
+              decoding="async"
+              className="w-9 h-9 rounded-full object-cover border-2 border-brand"
+            />
             <div className="overflow-hidden">
               <div className="text-xs font-bold text-white truncate">{adminUser.name}</div>
               <div className="text-[10px] text-white/50 truncate">{adminUser.email}</div>
@@ -106,8 +123,9 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
           </div>
 
           <button
+            type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white/5 hover:bg-red-500/20 text-white/70 hover:text-red-400 text-xs font-bold transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white/5 hover:bg-red-500/20 text-white/70 hover:text-red-400 text-xs font-bold transition-colors cursor-pointer"
           >
             <LogOut size={15} />
             <span>Sign Out</span>
@@ -118,24 +136,28 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
       {/* Main Content Viewport */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header Bar */}
-        <header className="bg-white border-b border-black/5 px-4 md:px-8 py-4 md:py-5 flex items-center justify-between sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <header className="bg-white border-b border-black/5 px-4 md:px-8 py-4 md:py-5 flex items-center justify-between gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-3 min-w-0">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl bg-[#FAFAFA] border border-black/10 text-black/70"
+              aria-label={mobileMenuOpen ? 'Close admin menu' : 'Open admin menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden p-2 rounded-xl bg-[#FAFAFA] border border-black/10 text-black/70 shrink-0"
             >
               {mobileMenuOpen ? '✕' : '☰'}
             </button>
-            <div>
-              <h1 className="text-lg md:text-2xl font-bold text-[#111111] tracking-tight">{title}</h1>
+            <div className="min-w-0">
+              <h1 className="text-lg md:text-2xl font-bold text-[#111111] tracking-tight truncate">{title}</h1>
               <p className="text-[11px] md:text-xs text-black/50 font-semibold hidden sm:block">Switch It Enterprise Administration</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
+              type="button"
               onClick={() => navigate('/')}
-              className="text-[11px] md:text-xs font-bold text-black/70 hover:text-brand bg-[#FAFAFA] px-3 md:px-4 py-2 rounded-xl border border-black/5"
+              className="text-[11px] md:text-xs font-bold text-black/70 hover:text-brand bg-[#FAFAFA] px-3 md:px-4 py-2 rounded-xl border border-black/5 cursor-pointer"
             >
               Public Website
             </button>
@@ -150,6 +172,7 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
               const isActive = currentPath === item.path;
               return (
                 <button
+                  type="button"
                   key={item.path}
                   onClick={() => {
                     setMobileMenuOpen(false);
@@ -165,6 +188,7 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
               );
             })}
             <button
+              type="button"
               onClick={handleLogout}
               className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-400 mt-2 border-t border-white/10 pt-3"
             >
@@ -180,7 +204,7 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
             key={currentPath}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25 }}
           >
             {children}
           </motion.div>

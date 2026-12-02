@@ -15,7 +15,8 @@ export default function AdminLogsPage() {
     <AdminLayout title="System Activity & Audit Logs">
       <div className="space-y-6 max-w-4xl">
         <div className="bg-white rounded-[28px] border border-black/5 shadow-sm overflow-hidden">
-          <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
               <tr className="bg-[#FAFAFA] border-b border-black/5 text-[11px] font-bold uppercase tracking-wider text-black/50">
                 <th className="py-4 px-6">Log ID</th>
@@ -36,7 +37,8 @@ export default function AdminLogsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
       </div>
     </AdminLayout>

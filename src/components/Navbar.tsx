@@ -7,50 +7,74 @@ interface NavbarProps {
   onOpenAdmin?: () => void;
 }
 
+const NAV_LINKS = [
+  { name: 'Home', href: '#home' },
+  { name: 'Services', href: '#services' },
+  { name: 'Work', href: '#work' },
+  { name: 'Flywheel', href: '#flywheel' },
+  { name: 'Process', href: '#process' },
+  { name: 'About', href: '#about' },
+  { name: 'Contact', href: '#contact' },
+];
+
 export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    if (latest > 50) {
-      setIsScrolled(true);
-    } else {
-      setIsScrolled(false);
-    }
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const scrolled = latest > 50;
+    setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
   });
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <>
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        aria-label="Primary navigation"
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 border-b ${
-          isScrolled 
-            ? 'bg-white/60 backdrop-blur-md border-black/5 shadow-sm py-4' 
+          isScrolled
+            ? 'bg-white/60 backdrop-blur-md border-black/5 shadow-sm py-4'
             : 'bg-white/40 backdrop-blur-md border-black/5 py-6'
         }`}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-8">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <img 
-              src="/image.png" 
-              alt="Switch Logo" 
-              className="h-10 md:h-11 w-auto object-contain mix-blend-multiply scale-[1.05] transition-transform duration-300" 
-            />
-          </div>
+          <a
+            href="#home"
+            className="flex items-center gap-2 cursor-pointer"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-label="SWITCH Home"
+          >
+            <picture>
+              <source srcSet="/logo-light.webp" type="image/webp" />
+              <img
+                src="/image.png"
+                alt="Switch Logo"
+                width={153}
+                height={44}
+                fetchPriority="high"
+                decoding="async"
+                className="h-10 md:h-11 w-auto object-contain mix-blend-multiply scale-[1.05] transition-transform duration-300"
+              />
+            </picture>
+          </a>
 
           <div className="hidden md:flex items-center space-x-7">
-            {[
-              { name: 'Home', href: '#home' },
-              { name: 'Services', href: '#services' },
-              { name: 'Work', href: '#work' },
-              { name: 'Flywheel', href: '#flywheel' },
-              { name: 'Process', href: '#process' },
-              { name: 'About', href: '#about' },
-              { name: 'Contact', href: '#contact' },
-            ].map((item) => (
+            {NAV_LINKS.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
@@ -65,15 +89,18 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
           <div className="hidden md:flex items-center gap-3">
             {onOpenAdmin && (
               <button
+                type="button"
                 onClick={onOpenAdmin}
-                className="p-2 rounded-full bg-[#FAFAFA] border border-black/10 text-black/60 hover:text-brand hover:border-brand/30 transition-all"
+                className="p-2 rounded-full bg-[#FAFAFA] border border-black/10 text-black/60 hover:text-brand hover:border-brand/30 transition-all cursor-pointer"
                 title="Open Enterprise Admin Dashboard"
+                aria-label="Open Enterprise Admin Dashboard"
               >
                 <ShieldCheck size={18} />
               </button>
             )}
 
-            <button 
+            <button
+              type="button"
               onClick={onOpenScheduler}
               className="flex items-center justify-center bg-[#111111] text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-brand shadow-lg shadow-black/10 transition-all duration-300 cursor-pointer"
             >
@@ -81,9 +108,12 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
             </button>
           </div>
 
-          <button 
-            className="md:hidden text-text-main hover:text-brand transition-colors"
+          <button
+            type="button"
+            className="md:hidden text-text-main hover:text-brand transition-colors p-1"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
@@ -91,46 +121,46 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
       </motion.nav>
 
       {/* Mobile Menu */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: isMobileMenuOpen ? 1 : 0, y: isMobileMenuOpen ? 0 : -20 }}
-        className={`fixed inset-0 z-40 bg-white pt-24 px-6 md:hidden ${isMobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        aria-hidden={!isMobileMenuOpen}
+        className={`fixed inset-0 z-40 bg-white pt-24 px-6 pb-8 overflow-y-auto md:hidden ${
+          isMobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
       >
         <div className="flex flex-col space-y-6 text-xl font-medium">
-          {[
-            { name: 'Home', href: '#home' },
-            { name: 'Services', href: '#services' },
-            { name: 'Work', href: '#work' },
-            { name: 'Flywheel', href: '#flywheel' },
-            { name: 'Process', href: '#process' },
-            { name: 'About', href: '#about' },
-            { name: 'Contact', href: '#contact' },
-          ].map((item) => (
+          {NAV_LINKS.map((item) => (
             <a
               key={item.name}
               href={item.href}
+              tabIndex={isMobileMenuOpen ? 0 : -1}
               onClick={() => setIsMobileMenuOpen(false)}
               className="text-text-main hover:text-brand transition-colors"
             >
               {item.name}
             </a>
           ))}
-          <button 
+          <button
+            type="button"
+            tabIndex={isMobileMenuOpen ? 0 : -1}
             onClick={() => {
               setIsMobileMenuOpen(false);
               if (onOpenScheduler) onOpenScheduler();
-            }} 
+            }}
             className="bg-brand text-white font-bold px-6 py-4 rounded-full mt-4 w-full text-center cursor-pointer"
           >
             Book Discovery Call
           </button>
           {onOpenAdmin && (
-            <button 
+            <button
+              type="button"
+              tabIndex={isMobileMenuOpen ? 0 : -1}
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 onOpenAdmin();
-              }} 
-              className="bg-black/5 text-[#111111] font-bold px-6 py-3 rounded-full text-sm text-center"
+              }}
+              className="bg-black/5 text-[#111111] font-bold px-6 py-3 rounded-full text-sm text-center cursor-pointer"
             >
               Open Admin Portal
             </button>
