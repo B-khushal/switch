@@ -7,7 +7,9 @@ import { useNavigate } from '../../../router/router';
 export default function ReschedulePage() {
   const navigate = useNavigate();
   const [subStep, setSubStep] = useState<'calendar' | 'time' | 'done'>('calendar');
-  const [selectedDate, setSelectedDate] = useState('2026-08-10');
+  const [selectedDate, setSelectedDate] = useState(
+    () => new Date(Date.now() + 86400000).toISOString().split('T')[0]
+  );
   const [selectedSlot, setSelectedSlot] = useState('11:15 AM');
   const [selectedTimezone, setSelectedTimezone] = useState('Asia/Kolkata (IST)');
 

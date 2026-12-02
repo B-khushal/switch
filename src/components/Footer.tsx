@@ -10,7 +10,7 @@ export default function Footer({ onOpenScheduler }: FooterProps) {
   const navigate = useNavigate();
 
   return (
-    <footer id="contact" className="bg-[#111111] pt-20 md:pt-32 pb-12 text-white overflow-hidden relative">
+    <footer id="contact" className="bg-[#111111] pt-20 md:pt-32 pb-28 md:pb-12 text-white overflow-hidden relative">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-brand opacity-10 blur-[150px] rounded-full pointer-events-none" aria-hidden="true" />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">

@@ -98,19 +98,19 @@ export default function BookingLayout({
 
       {/* Fixed Bottom Navigation Bar (For Steps 0-4) */}
       {showFooterControls && currentStepIndex < 5 && (
-        <footer className="sticky bottom-0 z-40 bg-white/90 backdrop-blur-md border-t border-black/5 py-4 px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+        <footer className="sticky bottom-0 z-40 bg-white/90 backdrop-blur-md border-t border-black/5 py-3.5 sm:py-4 px-4 sm:px-6">
+          <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
             <button
               type="button"
               onClick={onBack}
               disabled={currentStepIndex === 0}
-              className={`flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-3 rounded-xl font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all shrink-0 ${
                 currentStepIndex === 0
                   ? 'opacity-0 pointer-events-none'
                   : 'bg-[#FAFAFA] hover:bg-black/5 text-[#111111] border border-black/10 cursor-pointer'
               }`}
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={15} />
               <span>Back</span>
             </button>
 
@@ -118,10 +118,10 @@ export default function BookingLayout({
               type="button"
               onClick={onNext}
               disabled={isNextDisabled}
-              className="flex items-center gap-2 px-5 sm:px-8 py-3.5 rounded-xl bg-[#111111] hover:bg-brand disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs uppercase tracking-wider shadow-xl shadow-black/10 transition-colors duration-300 cursor-pointer"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#111111] hover:bg-brand disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider shadow-xl shadow-black/10 transition-colors duration-300 cursor-pointer"
             >
-              <span>{nextButtonText}</span>
-              <ArrowRight size={16} />
+              <span className="truncate">{nextButtonText}</span>
+              <ArrowRight size={15} className="shrink-0" />
             </button>
           </div>
         </footer>

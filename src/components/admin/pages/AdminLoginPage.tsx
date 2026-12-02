@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
     setErrorMsg('');
     setInfoMsg('');
 
-    const res = await loginAdmin(email, password);
+    const res = await loginAdmin(email, password, rememberMe);
     setIsLoading(false);
 
     if (res.success) {

@@ -45,14 +45,14 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
         aria-label="Primary navigation"
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 border-b ${
           isScrolled
-            ? 'bg-white/60 backdrop-blur-md border-black/5 shadow-sm py-4'
-            : 'bg-white/40 backdrop-blur-md border-black/5 py-6'
+            ? 'bg-white/60 backdrop-blur-md border-black/5 shadow-sm py-3.5 sm:py-4'
+            : 'bg-white/40 backdrop-blur-md border-black/5 py-4 sm:py-6'
         }`}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a
             href="#home"
-            className="flex items-center gap-2 cursor-pointer"
+            className="flex items-center gap-2 cursor-pointer shrink-0"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -68,17 +68,18 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
                 height={44}
                 fetchPriority="high"
                 decoding="async"
-                className="h-10 md:h-11 w-auto object-contain mix-blend-multiply scale-[1.05] transition-transform duration-300"
+                className="h-9 sm:h-10 lg:h-11 w-auto object-contain mix-blend-multiply scale-[1.05] transition-transform duration-300"
               />
             </picture>
           </a>
 
-          <div className="hidden md:flex items-center space-x-7">
+          {/* Desktop Navigation (lg+ = 1024px+ prevents crowding at 768px tablet) */}
+          <div className="hidden lg:flex items-center space-x-6 xl:space-x-7">
             {NAV_LINKS.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
-                className="text-sm font-medium text-black/80 hover:text-brand transition-colors duration-300 relative group"
+                className="text-sm font-medium text-black/80 hover:text-brand transition-colors duration-300 relative group whitespace-nowrap"
               >
                 {item.name}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand rounded-full transition-all duration-300 group-hover:w-full" />
@@ -86,12 +87,13 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
             ))}
           </div>
 
-          <div className="hidden md:flex items-center gap-3">
+          {/* Desktop Actions (lg+) */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             {onOpenAdmin && (
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="p-2 rounded-full bg-[#FAFAFA] border border-black/10 text-black/60 hover:text-brand hover:border-brand/30 transition-all cursor-pointer"
+                className="p-2.5 rounded-full bg-[#FAFAFA] border border-black/10 text-black/60 hover:text-brand hover:border-brand/30 transition-all cursor-pointer"
                 title="Open Enterprise Admin Dashboard"
                 aria-label="Open Enterprise Admin Dashboard"
               >
@@ -102,41 +104,52 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
             <button
               type="button"
               onClick={onOpenScheduler}
-              className="flex items-center justify-center bg-[#111111] text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-brand shadow-lg shadow-black/10 transition-all duration-300 cursor-pointer"
+              className="flex items-center justify-center bg-[#111111] text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-brand shadow-lg shadow-black/10 transition-all duration-300 cursor-pointer whitespace-nowrap"
             >
               Book Discovery Call
             </button>
           </div>
 
-          <button
-            type="button"
-            className="md:hidden text-text-main hover:text-brand transition-colors p-1"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+          {/* Tablet / Mobile Controls (< lg) */}
+          <div className="flex lg:hidden items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenScheduler}
+              className="hidden sm:inline-flex items-center justify-center bg-[#111111] text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-brand transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Book Discovery Call
+            </button>
+
+            <button
+              type="button"
+              className="text-text-main hover:text-brand transition-colors p-1.5 rounded-xl cursor-pointer"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
         </div>
       </motion.nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile & Tablet Navigation Drawer (< lg) */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: isMobileMenuOpen ? 1 : 0, y: isMobileMenuOpen ? 0 : -20 }}
         aria-hidden={!isMobileMenuOpen}
-        className={`fixed inset-0 z-40 bg-white pt-24 px-6 pb-8 overflow-y-auto md:hidden ${
+        className={`fixed inset-0 z-[45] bg-white pt-24 px-6 pb-8 overflow-y-auto lg:hidden ${
           isMobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
-        <div className="flex flex-col space-y-6 text-xl font-medium">
+        <div className="flex flex-col space-y-5 max-w-md mx-auto text-xl font-medium">
           {NAV_LINKS.map((item) => (
             <a
               key={item.name}
               href={item.href}
               tabIndex={isMobileMenuOpen ? 0 : -1}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-text-main hover:text-brand transition-colors"
+              className="text-text-main hover:text-brand transition-colors py-1"
             >
               {item.name}
             </a>
@@ -160,7 +173,7 @@ export default function Navbar({ onOpenScheduler, onOpenAdmin }: NavbarProps) {
                 setIsMobileMenuOpen(false);
                 onOpenAdmin();
               }}
-              className="bg-black/5 text-[#111111] font-bold px-6 py-3 rounded-full text-sm text-center cursor-pointer"
+              className="bg-black/5 text-[#111111] font-bold px-6 py-3.5 rounded-full text-sm text-center cursor-pointer"
             >
               Open Admin Portal
             </button>

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import SmoothScroll from './components/SmoothScroll';
 import Navbar from './components/Navbar';
+import MobileBottomNav from './components/MobileBottomNav';
 import Hero from './components/Hero';
 import TrustMarquee from './components/TrustMarquee';
 import Services from './components/Services';
@@ -369,6 +370,8 @@ export default function App() {
           <DeferredSection id="contact" minHeight="420px">
             <Footer onOpenScheduler={handleOpenScheduler} />
           </DeferredSection>
+
+          <MobileBottomNav onOpenScheduler={handleOpenScheduler} />
         </div>
       </div>
     </SmoothScroll>

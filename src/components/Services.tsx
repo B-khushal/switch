@@ -125,7 +125,7 @@ export default function Services() {
         {/* Desktop Orbital Layout Container */}
         <div className="relative min-h-[600px] lg:min-h-[800px] flex flex-col items-center justify-center">
           {/* Central Content */}
-          <div className="relative z-20 text-center max-w-2xl mx-auto mb-16 lg:mb-0">
+          <div className="relative z-20 text-center max-w-md xl:max-w-xl mx-auto mb-16 lg:mb-0">
             {/* Accent Doodles */}
             <svg className="absolute -top-12 -left-12 w-24 h-24 text-brand opacity-80 hidden lg:block" viewBox="0 0 100 100" fill="none" aria-hidden="true">
               <path d="M20 80 Q 40 40 80 20" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
@@ -166,7 +166,7 @@ export default function Services() {
                 whileInView={{ opacity: 1, scale: 1, y: 0 }}
                 viewport={{ once: true, margin: '-50px' }}
                 transition={{ duration: 0.6, delay: index * 0.08 }}
-                className={`lg:absolute w-full md:w-auto lg:w-[300px] z-10 ${getPositionClasses(service.position)}`}
+                className={`lg:absolute w-full md:w-auto lg:w-[240px] xl:w-[295px] z-10 ${getPositionClasses(service.position)}`}
               >
                 <div
                   ref={(el) => {

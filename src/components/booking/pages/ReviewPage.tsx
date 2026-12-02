@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import BookingLayout from './BookingLayout';
 import BookingReviewStep from '../steps/BookingReviewStep';
 import { MeetingType, CustomerDetails, BookingRecord } from '../../../types/booking';
-import { INITIAL_TEAM_MEMBERS, generateGoogleMeetLink, selectRoundRobinMember, buildGoogleCalendarUrl } from '../../../services/googleCalendarService';
+import { generateGoogleMeetLink, selectRoundRobinMember, buildGoogleCalendarUrl } from '../../../services/googleCalendarService';
+import { getTeamMembers, getGoogleConfig, appendAuditLog } from '../../../services/adminStore';
 import { useNavigate } from '../../../router/router';
 
 interface ReviewPageProps {
@@ -25,11 +26,15 @@ export default function ReviewPage({
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const teamMembers = getTeamMembers();
+  const previewMember = teamMembers.find((m) => !m.vacationMode && m.isGoogleConnected) || teamMembers[0];
+
   const handleConfirm = () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    const assignedMember = selectRoundRobinMember(INITIAL_TEAM_MEMBERS);
+    const assignedMember = selectRoundRobinMember(teamMembers);
+    const googleConfig = getGoogleConfig();
     const meetLink = generateGoogleMeetLink();
     const bookingId = `BOK-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -49,10 +54,11 @@ export default function ReviewPage({
       createdAt: new Date().toISOString(),
     };
 
-    const adminCalUrl = buildGoogleCalendarUrl(newBooking, 'hello.switchit@gmail.com');
+    const adminCalUrl = buildGoogleCalendarUrl(newBooking, googleConfig.connectedEmail);
     newBooking.adminGoogleCalendarUrl = adminCalUrl;
     newBooking.adminGoogleCalendarSynced = true;
 
+    appendAuditLog(`New Booking Created #${bookingId}`, 'booking', customerDetails.fullName || customerDetails.email, `${meetingType.title} on ${selectedDate} @ ${selectedTimeSlot}`);
     onConfirmBooking(newBooking);
     navigate('/meet/success');
   };
@@ -72,7 +78,7 @@ export default function ReviewPage({
         selectedTimeSlot={selectedTimeSlot}
         selectedTimezone={selectedTimezone}
         customerDetails={customerDetails}
-        assignedMember={INITIAL_TEAM_MEMBERS[0]}
+        assignedMember={previewMember}
         onEditStep={(stepIdx) => {
           const routes = ['/meet/services', '/meet/calendar', '/meet/time', '/meet/details'];
           navigate(routes[stepIdx] || '/meet/services');

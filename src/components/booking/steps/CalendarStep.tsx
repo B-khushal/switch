@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Globe, Calendar as CalendarIcon } from 'lucide-react';
+import { getAvailabilityConfig } from '../../../services/adminStore';
 
 interface CalendarStepProps {
   selectedDate: string; // YYYY-MM-DD
@@ -37,8 +38,24 @@ export default function CalendarStep({
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDayIndex = new Date(year, month, 1).getDay();
 
+  const availability = useMemo(() => getAvailabilityConfig(), []);
+  const enabledDayIndices = useMemo(() => {
+    const map: Record<string, number> = {
+      Sunday: 0,
+      Monday: 1,
+      Tuesday: 2,
+      Wednesday: 3,
+      Thursday: 4,
+      Friday: 5,
+      Saturday: 6,
+    };
+    return new Set(availability.days.filter((d) => d.enabled).map((d) => map[d.day]));
+  }, [availability]);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const maxDate = new Date(today);
+  maxDate.setDate(maxDate.getDate() + (availability.maxWindow || 60));
 
   const prevMonth = () => {
     setCurrentMonthDate(new Date(year, month - 1, 1));
@@ -63,15 +80,16 @@ export default function CalendarStep({
 
       <div className="max-w-xl mx-auto bg-white rounded-[28px] p-6 md:p-8 border border-black/5 shadow-xl shadow-black/5 space-y-6">
         {/* Timezone Switcher Header */}
-        <div className="flex items-center justify-between pb-6 border-b border-black/5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-black/5">
           <div className="flex items-center gap-2 text-xs font-bold text-black/70 uppercase tracking-wider">
             <Globe size={16} className="text-brand" />
             <span>Timezone:</span>
           </div>
           <select
+            aria-label="Select timezone"
             value={selectedTimezone}
             onChange={(e) => onSelectTimezone(e.target.value)}
-            className="bg-[#FAFAFA] border border-black/10 text-xs font-semibold text-[#111111] py-2 px-3.5 rounded-xl outline-none focus:border-brand transition-colors cursor-pointer"
+            className="w-full sm:w-auto bg-[#FAFAFA] border border-black/10 text-xs font-semibold text-[#111111] py-2 px-3.5 rounded-xl outline-none focus:border-brand transition-colors cursor-pointer"
           >
             {timezones.map((tz) => (
               <option key={tz} value={tz}>
@@ -132,8 +150,9 @@ export default function CalendarStep({
               const formattedDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
               
               const isPast = dateObj < today;
-              const isSunday = dateObj.getDay() === 0;
-              const isDisabled = isPast || isSunday;
+              const isBeyondWindow = dateObj > maxDate;
+              const isClosedDay = !enabledDayIndices.has(dateObj.getDay());
+              const isDisabled = isPast || isBeyondWindow || isClosedDay;
               const isSelected = selectedDate === formattedDateStr;
               const isToday = dateObj.toDateString() === today.toDateString();
 
